@@ -169,28 +169,28 @@
             {:type "button"
              :auto-focus true
              :on-click #(on-change :token/change-size (max (- value 5) 5))
-             :aria-label "Decrease token size by 5 feet"}
+             :aria-label "Decrease token size by 1.5 m"}
             "-")
           ($ :data {:value value}
-            (str value  "ft. " (token-size value)))
+            (str (util/metres (* value 0.3048)) " m " (token-size value)))
           ($ :button
             {:type "button"
              :on-click #(on-change :token/change-size (min (+ value 5) 50))
-             :aria-label "Increase token size by 5 feet"} "+")))
+             :aria-label "Increase token size by 1.5 m"} "+")))
       (let [value (value-fn :token/light)]
         ($ :<>
           ($ :label "Light")
           ($ :button
             {:type "button"
              :on-click #(on-change :token/change-light (max (- value 5) 0))
-             :aria-label "Decrease light radius by 5 feet"}
+             :aria-label "Decrease light radius by 1.5 m"}
             "-")
           ($ :data {:value value}
-            (if (> value 0) (str value "ft. radius") "None"))
+            (if (> value 0) (str (util/metres (* value 0.3048)) " m radius") "None"))
           ($ :button
             {:type "button"
              :on-click #(on-change :token/change-light (min (+ value 5) 120))
-             :aria-label "Increase light radius by 5 feet"}
+             :aria-label "Increase light radius by 1.5 m"}
             "+")))
       (let [value (value-fn :token/aura-radius)]
         ($ :<>
@@ -198,14 +198,14 @@
           ($ :button
             {:type "button"
              :on-click #(on-change :token/change-aura (max (- value 5) 0))
-             :aria-label "Decrease aura size by 5 feet"}
+             :aria-label "Decrease aura size by 1.5 m"}
             "-")
           ($ :data {:value value}
-            (if (> value 0) (str value "ft. radius") "None"))
+            (if (> value 0) (str (util/metres (* value 0.3048)) " m radius") "None"))
           ($ :button
             {:type "button"
              :on-click #(on-change :token/change-aura (min (+ value 5) 120))
-             :aria-label "Increase aura size by 5 feet"}
+             :aria-label "Increase aura size by 1.5 m"}
             "+"))))))
 
 (defui ^:private token-form-conditions

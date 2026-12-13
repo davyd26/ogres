@@ -40,3 +40,12 @@
        (if (not= (f cur) val)
          (reduced false)
          true)) true (rest coll))))
+
+(defn metres
+  "Formate une longueur en mètres : nombre entier si la valeur tombe juste,
+   sinon une décimale. Utilisé par la règle et les tailles de jeton."
+  [m]
+  (let [dixiemes (js/Math.round (* m 10))]
+    (if (zero? (mod dixiemes 10))
+      (/ dixiemes 10)
+      (.toFixed (/ dixiemes 10) 1))))

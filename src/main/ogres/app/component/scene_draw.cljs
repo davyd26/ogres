@@ -59,11 +59,11 @@
 (def ^:private points->poly
   (completing into (fn [xs] (join " " xs))))
 
-(defn ^:private px->ft [len]
-  (let [ft (* (/ len grid-size) 5)
-        rd (js/Math.round ft)]
-    (if (< (abs (- ft rd)) 0.001) rd
-        (.toFixed ft 1))))
+(defn ^:private px->m
+  "Convertit une longueur en pixels vers des mètres : une case vaut 1,5 m,
+   soit les cinq pieds du système d'origine."
+  [len]
+  (util/metres (* (/ len grid-size) 1.5)))
 
 (defui ^:private text [props]
   ($ :text.scene-text.scene-text-draw
@@ -228,7 +228,7 @@
           ($ anchor {:transform b})
           (let [point (seg/extend canvas 32)]
             ($ text {:x (.-x point) :y (.-y point)}
-              (str (px->ft (vec/dist-cheb camera)) "ft."))))))))
+              (str (px->m (vec/dist-cheb camera)) " m"))))))))
 
 (defui ^:private draw-circle []
   (let [dispatch (hooks/use-dispatch)]
@@ -245,7 +245,7 @@
             ($ :circle.scene-draw-shape
               {:transform src :r (vec/dist-cheb canvas)})
             ($ text {:x (.-x src) :y (.-y src)}
-              (str (px->ft (vec/dist-cheb camera)) "ft. radius"))))))))
+              (str (px->m (vec/dist-cheb camera)) " m radius"))))))))
 
 (defui ^:private draw-rect []
   (let [dispatch (hooks/use-dispatch)]
@@ -261,8 +261,8 @@
             (let [point (seg/extend canvas 32)]
               ($ text {:x (.-x point) :y (.-y point)}
                 (let [v (vec/abs (vec/sub a b))]
-                  (str (px->ft (.-x v)) "ft. x "
-                       (px->ft (.-y v)) "ft."))))))))))
+                  (str (px->m (.-x v)) " m x "
+                       (px->m (.-y v)) " m"))))))))))
 
 (defui ^:private draw-line []
   (let [dispatch (hooks/use-dispatch)]
@@ -280,7 +280,7 @@
                 {:points (join " " (mapcat seq points))}))
             (let [point (seg/extend canvas 32)]
               ($ text {:x (.-x point) :y (.-y point)}
-                (str (px->ft (vec/dist camera)) "ft.")))))))))
+                (str (px->m (vec/dist camera)) " m")))))))))
 
 (defui ^:private draw-cone []
   (let [dispatch (hooks/use-dispatch)]
@@ -297,7 +297,7 @@
               {:points (join " " (mapcat seq points))}))
           (let [point (seg/extend canvas 32)]
             ($ text {:x (.-x point) :y (.-y point)}
-              (str (px->ft (vec/dist camera)) "ft."))))))))
+              (str (px->m (vec/dist camera)) " m"))))))))
 
 (defui ^:private draw-poly []
   (let [dispatch (hooks/use-dispatch)]
