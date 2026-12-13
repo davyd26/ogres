@@ -251,3 +251,15 @@
     }
   }
 }
+
+/* Cinq familles dans la barre : un filet sépare chacune d'elles. */
+.toolbar-actions {
+  [name="copy-copy"],
+  [name="zoom-in"],
+  [name="draw-circle"],
+  [name="mask-create"],
+  [name="note"] {
+    margin-left: 4px;
+    border-left-color: var(--color-blues-300);
+  }
+}

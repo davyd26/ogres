@@ -147,7 +147,8 @@
 
   &.button-primary:not(:disabled) {
     background-color: var(--color-prime-500);
-    color: var(--color-black-100);
+    color: var(--color-blues-900);
+    font-weight: 600;
   }
 
   &.button-neutral:not(:disabled) {
@@ -167,6 +168,6 @@
 
   &.button-danger:not(:disabled) {
     background-color: var(--color-danger-500);
-    color: var(--color-black-100);
+    color: var(--color-blues-900);
   }
 }

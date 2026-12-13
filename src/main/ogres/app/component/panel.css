@@ -56,6 +56,10 @@
   max-height: 65px;
 
   label {
+    align-items: flex-end;
+    font-size: 13px;
+    font-weight: 600;
+    padding-bottom: 4px;
     background-color: var(--color-blues-500);
     border-color: var(--color-blues-900);
     border-radius: 2px 0 0 2px;
