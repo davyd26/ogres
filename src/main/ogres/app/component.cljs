@@ -26,7 +26,7 @@
    ```
    ($ icon {:name 'arrow-right-short' :size 16})
    ```"
-  [{:keys [name size] :or {size 22}}]
+  [{:keys [name size] :or {size 18}}]
   ($ :svg
     {:fill "currentColor"
      :role "presentation"

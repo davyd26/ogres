@@ -2,18 +2,18 @@
   --pattern-grid: url(pattern-grid.svg);
   --pattern-fold: url(pattern-fold.svg);
 
-  --color-black-100: #f2f2f2;
-  --color-black-300: #cccccc;
-  --color-black-400: #aaaaaa;
-  --color-black-500: #666666;
-  --color-black-700: #333333;
-  --color-black-900: #000000;
-  --color-blues-100: hsl(208, 20%, 38%);
-  --color-blues-300: hsl(208, 20%, 34%);
-  --color-blues-500: hsl(208, 20%, 28%);
-  --color-blues-700: hsl(208, 26%, 22%);
-  --color-blues-800: hsl(200, 20%, 16%);
-  --color-blues-900: hsl(200, 20%, 12%);
+  --color-black-100: #e3e8ee;
+  --color-black-300: #9aa6b3;
+  --color-black-400: #7c8794;
+  --color-black-500: #55636f;
+  --color-black-700: #2c343f;
+  --color-black-900: #101418;
+  --color-blues-100: #55636f;
+  --color-blues-300: #3b444f;
+  --color-blues-500: #101418;
+  --color-blues-700: #1f2630;
+  --color-blues-800: #171c22;
+  --color-blues-900: #101418;
   --color-danger-100: hsl(6, 73%, 60%);
   --color-danger-300: hsl(6, 73%, 60%);
   --color-danger-500: hsl(6, 73%, 60%);
@@ -38,6 +38,8 @@
   --color-session-purple: #9656a2;
 
   --outline-color: var(--color-prime-500);
+  --font-ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-prose: Lora, Georgia, serif;
 }
 
 @keyframes ring-rotate {
@@ -70,7 +72,7 @@ textarea,
 textarea::placeholder,
 input:is([type="text"], [type="number"]),
 input:is([type="text"], [type="number"])::placeholder {
-  font-family: Lora, serif;
+  font-family: var(--font-ui);
 }
 
 strong {
