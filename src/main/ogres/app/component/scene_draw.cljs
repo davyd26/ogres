@@ -181,7 +181,7 @@
          :on-click
          (fn [event]
            (if (not closing?)
-             (set-points (conj points cursor))
+             (when (some? cursor) (set-points (conj points cursor)))
              (let [xs (geom/reorient (mapcat seq points))
                    xf (comp (partition-all 2) (map (fn [[x y]] (Vec2. x y))))]
                (set-points [])
@@ -273,7 +273,8 @@
        (fn [s]
          (geom/tile-path-line (geom/line-points s)))}
       (fn [camera canvas]
-        (let [scale (/ (vec/dist canvas) (vec/dist camera))]
+        (let [longueur (vec/dist camera)
+              scale (if (zero? longueur) 1 (/ (vec/dist canvas) longueur))]
           ($ :<>
             (let [points (geom/line-points canvas (* half-size scale))]
               ($ :polygon.scene-draw-shape

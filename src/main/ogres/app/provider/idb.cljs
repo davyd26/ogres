@@ -36,15 +36,13 @@
   [name version]
   (js/Promise.
    (fn [resolve reject]
-     (let [open    (.open js/indexedDB name version)
-           success (fn [event] (resolve (.. event -target -result)))]
-       (.addEventListener open "success" success)
+     (let [open (.open js/indexedDB name version)]
+       (.addEventListener open "success" (fn [event] (resolve (.. event -target -result))))
        (.addEventListener open "upgradeneeded" upgrade)
-       (.addEventListener open "error" js/console.error)
-       (fn []
-         (.removeEventListener open "success" success)
-         (.removeEventListener open "upgradeneeded" upgrade)
-         (.removeEventListener open "error" reject))))))
+       ;; Un échec d'ouverture laissait la promesse pendue pour toujours :
+       ;; l'application attendait une base qui ne viendrait jamais.
+       (.addEventListener open "error"
+         (fn [event] (reject (.. event -target -error))))))))
 
 (defn ^:private marshal-value [[k v]]
   (if (instance? js/Blob v)
@@ -149,14 +147,20 @@
                (.then (fn [] (.. js/window -location reload)))
                (.catch js/console.error)))) [req]))))
 
+(defonce ^:private database
+  ;; Connexion unique, ouverte au chargement du module. L'argument de
+  ;; `use-state` était évalué à chaque rendu : une connexion IndexedDB et
+  ;; trois écouteurs de plus à chaque fois, et `deleteDatabase` restait
+  ;; bloquée.
+  (initialize "ogres.app" 10))
+
 (defui provider
   "Provides a React context whose value is a Promise which resolves
    with an instance of IDBDatabase, an IndexedDB database connection."
   [props]
-  (let [[req] (uix/use-state (initialize "ogres.app" 10))]
-    ($ context {:value req}
-      ($ listeners)
-      (:children props))))
+  ($ context {:value database}
+    ($ listeners)
+    (:children props)))
 
 (defn use-reader
   "Returns a function which, when called with a key, returns a Promise

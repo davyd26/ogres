@@ -91,13 +91,18 @@
 
     :image/request
     (-> (images (:hash data))
-        (.then (fn [data] (.-data data)))
+        (.then
+         (fn [record]
+           (if (nil? record)
+             (throw (js/Error. (str "image absente : " (:hash data))))
+             (.-data record))))
         (.then (fn [data] (.arrayBuffer data)))
         (.then
          (fn [data]
            (on-send-binary
             #js {"data" (js/Uint8Array. data)
-                 "dst"  (str (:src message))}))))
+                 "dst"  (str (:src message))})))
+        (.catch (fn [erreur] (js/console.error "image/request" erreur))))
 
     :image/change-thumbnail-request
     (let [{{hash :hash bounds :bounds} :data} message]
@@ -144,6 +149,7 @@
 
 (defui listeners []
   (let [[socket set-socket] (uix/use-state nil)
+        [ferme? set-ferme?] (uix/use-state false)
         dispatch (hooks/use-dispatch)
         publish  (hooks/use-publish)
         images   (idb/use-reader "images")
@@ -158,12 +164,17 @@
         on-send-binary
         (uix/use-callback
          (fn [message]
-           (let [user (ds/entity @conn [:db/ident :user])
-                 data (js/Object.assign
-                       #js {}
-                       #js {"time" (js/Date.now) "src" (str (:user/uuid user))}
-                       message)]
-             (.send socket (MessagePack/encode data)))) [socket conn])
+           (if (and (some? socket) (= (.-readyState socket) 1))
+             (let [user (ds/entity @conn [:db/ident :user])
+                   data (js/Object.assign
+                         #js {}
+                         #js {"time" (js/Date.now) "src" (str (:user/uuid user))}
+                         message)]
+               (.send socket (MessagePack/encode data))))) [socket conn])
+        fermer-socket
+        (fn []
+          (when (and (some? socket) (not= (.-readyState socket) 3))
+            (.close socket)))
         on-status-change
         (uix/use-callback
          (fn [event]
@@ -180,9 +191,10 @@
      (uix/use-callback
       (fn []
         (let [user (ds/entity @conn [:db/ident :user])]
-          (if (and (not (:user/host user))
+          (if (and (not ferme?)
+                   (not (:user/host user))
                    (= (:session/status user) :disconnected))
-            (dispatch :session/join)))) [conn dispatch]) interval-reconnect)
+            (dispatch :session/join)))) [conn dispatch ferme?]) interval-reconnect)
 
     ;; Subscribe to requests to create a new session, creating a WebSocket
     ;; connection object.
@@ -194,7 +206,9 @@
                      (if (:session/last-room host)
                        (str SOCKET-URL "?host=" (:session/last-room host))
                        SOCKET-URL))]
-           (set-socket conn))) [conn]))
+           (fermer-socket)
+           (set-ferme? false)
+           (set-socket conn))) [conn socket]))
 
     ;; Subscribe to requests to join the session, creating a WebSocket
     ;; connection object.
@@ -206,7 +220,9 @@
                room   (.get params "join")]
            (if (some? room)
              (let [conn (js/WebSocket. (str SOCKET-URL "?join=" room))]
-               (set-socket conn))))) []))
+               (fermer-socket)
+               (set-ferme? false)
+               (set-socket conn))))) [socket]))
 
     ;; Subscribe to an intentional action to close the session, calling
     ;; `close` on the WebSocket object.
@@ -214,6 +230,7 @@
       (uix/use-callback
        (fn []
          (when (some? socket)
+           (set-ferme? true)
            (.close socket)
            (set-socket nil))) [socket]))
 

@@ -351,6 +351,15 @@
        [:user/color :default "none"]
        {:user/camera [:camera/scene]}]}]}])
 
+(defui ^:private player-cursor
+  "Un composant par curseur : `use-portal` est un hook, il ne peut pas vivre
+   dans une boucle où son nombre varie d'un rendu à l'autre."
+  [{:keys [x y color host?]}]
+  ($ hooks/use-portal {:name (if host? :host-cursor)}
+    ($ :g.scene-cursor
+      {:transform (str "translate(" (- x 3) ", " (- y 3) ")") :data-color color}
+      ($ icon {:name "cursor-fill" :size 28}))))
+
 (defui ^:private player-cursors []
   (let [result (hooks/use-query player-cursors-query [:db/ident :root])
         conns  (key-by :user/uuid (:session/conns (:root/session result)))
@@ -370,10 +379,12 @@
                          (:user/share-cursor conn)
                          (= (:camera/scene (:user/camera conn))
                             (:camera/scene (:user/camera (:root/user result)))))]
-          ($ hooks/use-portal {:key uuid :name (if (= (:user/uuid host) (:user/uuid conn)) :host-cursor)}
-            ($ :g.scene-cursor
-              {:transform (str "translate(" (- x 3) ", " (- y 3) ")") :data-color (:user/color conn)}
-              ($ icon {:name "cursor-fill" :size 28}))))))))
+          ($ player-cursor
+            {:key uuid
+             :x x
+             :y y
+             :color (:user/color conn)
+             :host? (= (:user/uuid host) (:user/uuid conn))}))))))
 
 (defui ^:private scene-camera-draggable
   [{:keys [children]}]
