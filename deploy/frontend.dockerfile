@@ -4,7 +4,7 @@ FROM node:alpine AS node
 RUN mkdir -p /node
 WORKDIR /node
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm install --no-audit --no-fund
 RUN mkdir -p web/release
 COPY . .
 RUN npm rebuild esbuild

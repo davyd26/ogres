@@ -2,6 +2,7 @@
   (:require [ogres.app.component.error   :refer [error-page]]
             [ogres.app.component.layout  :refer [layout]]
             [ogres.app.const             :refer [PATH]]
+            [ogres.app.provider.bridge   :as provider.bridge]
             [ogres.app.provider.cursor   :as provider.cursor]
             [ogres.app.provider.dispatch :as provider.dispatch]
             [ogres.app.provider.events   :as provider.events]
@@ -42,6 +43,7 @@
                   ($ provider.window/provider
                     ($ provider.shortcut/listeners)
                     ($ provider.session/listeners)
+                    ($ provider.bridge/listener)
                     ($ provider.cursor/listeners)
                     ($ error-boundary
                       ($ layout))))))))))))

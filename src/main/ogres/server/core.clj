@@ -207,6 +207,7 @@
   ([] (create-connector {}))
   ([{:keys [port] :or {port 5000}}]
    (-> (conn/default-connector-map port)
+       (assoc :host "0.0.0.0")
        (conn/with-default-interceptors)
        (conn/with-routes
          #{["/"   :get [handle-root]]

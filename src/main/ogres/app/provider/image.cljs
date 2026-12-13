@@ -142,13 +142,14 @@
                url))) ^:lint/disable [])]
     (events/use-subscribe :image/create-token
       (uix/use-callback
-       (fn [blob]
-         (-> (js/createImageBitmap blob)
+       (fn [arg]
+         (let [[blob name] (if (vector? arg) arg [arg ""])]
+           (-> (js/createImageBitmap blob)
              (.then
               (fn [image]
                 (let [canvas (create-canvas image)]
                   (js/Promise.all
-                   #js [(js/Promise.resolve "")
+                   #js [(js/Promise.resolve name)
                         (extract-image canvas)
                         (extract-image (create-thumbnail canvas 256))]))))
              (.then
@@ -161,7 +162,32 @@
                 (dispatch
                  :token-images/create-many
                  [[(create-state-record filename image)
-                   (create-state-record filename thumbnail)]] true))))) [write dispatch]))
+                   (create-state-record filename thumbnail)]] true)))))) [write dispatch]))
+    (events/use-subscribe :image/create-scene
+      (uix/use-callback
+       (fn [arg]
+         (let [[blob name] (if (vector? arg) arg [arg ""])]
+           (-> (js/createImageBitmap blob)
+               (.then
+                (fn [image]
+                  (let [canvas (create-canvas image)]
+                    (js/Promise.all
+                     #js [(js/Promise.resolve name)
+                          (extract-image canvas)
+                          (extract-image (create-thumbnail canvas 256))]))))
+               (.then
+                (fn [images]
+                  (.then
+                   (write :put (create-store-records images))
+                   (constantly images))))
+               (.then
+                (fn [[filename image thumbnail]]
+                  (dispatch
+                   :scene-images/create-many
+                   [[(create-state-record filename image)
+                     (create-state-record filename thumbnail)]])
+                  (dispatch :scene/change-image (:hash image)))))))
+       [write dispatch]))
     (events/use-subscribe :image/cache
       (uix/use-callback
        (fn [image]
