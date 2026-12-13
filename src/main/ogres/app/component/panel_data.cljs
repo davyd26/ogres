@@ -27,7 +27,12 @@
         ($ :legend "Version" " [ " VERSION " ]")
         ($ :div.form-notice
           (if-let [latest (last releases)]
-            (if (not= VERSION latest)
+            ;; Notre build porte un nom de release propre (davyd2) : il ne
+            ;; fait pas partie de la liste amont, donc l'application croyait
+            ;; toujours une mise à jour disponible. On ne compare que les
+            ;; versions qui suivent le format amont.
+            (if (and (not= VERSION latest)
+                     (some? (re-matches #"v\d+\.\d+\.\d+" VERSION)))
               ($ :<>
                 ($ :p ($ :strong "There are updates available!"))
                 ($ :p "Upgrading to the latest version will "
